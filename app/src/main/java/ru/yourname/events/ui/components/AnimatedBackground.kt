@@ -51,6 +51,9 @@ fun AnimatedBackground(
         "STREAMERS" -> 9000
         "CRYSTALS" -> 9000
         "COINS" -> 7000
+        "LEAVES" -> 15000 // Замедлено
+        "SAKURA" -> 15000 // Замедлено
+        "HOLOGRAPHIC" -> 8000
         else -> 9000
     }
 
@@ -213,34 +216,30 @@ private fun DrawScope.drawStars(particles: List<Particle>, progress: Float) {
     }
 }
 
-// ======================= ОСЕННИЕ ЛИСТЬЯ =======================
+// ======================= 🍂 ЛИСТЬЯ (ПРЕМИУМ: МЕДЛЕННЫЕ И ВЕЛИЧЕСТВЕННЫЕ) =======================
 private fun DrawScope.drawLeaves(particles: List<Particle>, progress: Float) {
-    val autumnColors = listOf(Color(0xFFE65100), Color(0xFFFF8F00), Color(0xFFD84315), Color(0xFFFFB300), Color(0xFFBF360C), Color(0xFFF57C00))
+    val autumnColors = listOf(Color(0xFFE65100), Color(0xFFFF8F00), Color(0xFFD84315), Color(0xFFFFB300))
     particles.forEachIndexed { idx, p ->
-        val raw = p.y + progress * p.speed
-        for (k in 0..1) {
-            val yNorm = raw - k.toFloat()
-            val y = yNorm * size.height
-            if (y < -60f || y > size.height + 60f) continue
-            val x = p.x * size.width + cos(progress * 5f + p.phase) * 26f
-            val rot = (p.rotation + progress * p.rotSpeed) % 360f
-            drawLeaf(x, y, p.size, rot, autumnColors[idx % autumnColors.size].copy(alpha = 0.9f))
+        val baseY = (p.y + progress * p.speed * 0.35f) % 1.2f - 0.1f
+        val sway = cos(progress * 2.5f * p.speed + p.phase) * 0.1f
+        val x = (p.x + sway) * size.width
+        val y = baseY * size.height
+        val rot = (p.rotation + progress * 360f * p.rotSpeed * 0.25f) % 360f
+        
+        rotate(rot, Offset(x, y)) {
+            val w = p.size * 0.85f
+            val h = p.size * 1.4f
+            drawPath(
+                path = Path().apply {
+                    moveTo(0f, -h)
+                    cubicTo(w, -h * 0.5f, w * 0.9f, h * 0.3f, w * 0.3f, h * 0.8f)
+                    quadraticBezierTo(0f, h, -w * 0.3f, h * 0.8f)
+                    cubicTo(-w * 0.9f, h * 0.3f, -w, -h * 0.5f, 0f, -h)
+                    close()
+                },
+                color = autumnColors[idx % autumnColors.size].copy(alpha = 0.85f)
+            )
         }
-    }
-}
-
-private fun DrawScope.drawLeaf(cx: Float, cy: Float, size: Float, rotation: Float, color: Color) {
-    rotate(rotation, Offset(cx, cy)) {
-        val w = size * 0.85f
-        val h = size * 1.4f
-        val path = Path().apply {
-            moveTo(cx, cy - h)
-            cubicTo(cx + w, cy - h * 0.5f, cx + w * 0.9f, cy + h * 0.3f, cx + w * 0.3f, cy + h * 0.8f)
-            quadraticBezierTo(cx, cy + h, cx - w * 0.3f, cy + h * 0.8f)
-            cubicTo(cx - w * 0.9f, cy + h * 0.3f, cx - w, cy - h * 0.5f, cx, cy - h)
-            close()
-        }
-        drawPath(path, color)
     }
 }
 
@@ -553,7 +552,7 @@ private fun DrawScope.drawStreamers(particles: List<Particle>, progress: Float) 
     }
 }
 
-// ======================= 🎆 САЛЮТ (переделано) =======================
+// ======================= 🎆 САЛЮТ =======================
 private fun DrawScope.drawFireworks(progress: Float, tint: Color) {
     val bursts = 5
     val colorSets = listOf(
@@ -678,7 +677,7 @@ private fun DrawScope.drawFireworkHeart(cx: Float, cy: Float, radius: Float, int
     }
 }
 
-// ======================= 🎈 ВОЗДУШНЫЕ ШАРЫ (переделано) =======================
+// ======================= 🎈 ВОЗДУШНЫЕ ШАРЫ =======================
 private fun DrawScope.drawBalloons(particles: List<Particle>, progress: Float) {
     val colors = listOf(
         Color(0xFFE91E63) to Color(0xFFAD1457),
@@ -758,7 +757,7 @@ private fun DrawScope.drawRealisticBalloon(
     drawPath(threadPath, Color(0xFF424242).copy(alpha = 0.65f), style = Stroke(width = 1.4f))
 }
 
-// ======================= 💎 КРИСТАЛЛЫ (переделано) =======================
+// ======================= 💎 КРИСТАЛЛЫ =======================
 private fun DrawScope.drawCrystals(particles: List<Particle>, progress: Float) {
     val palettes = listOf(
         Triple(Color(0xFFB39DDB), Color(0xFF9575CD), Color(0xFF673AB7)),
@@ -848,7 +847,7 @@ private fun DrawScope.drawRealisticCrystal(
     drawPath(outline, Color.White.copy(alpha = 0.3f), style = Stroke(width = 1f))
 }
 
-// ======================= 💰 МОНЕТЫ (переделано) =======================
+// ======================= 💰 МОНЕТЫ =======================
 private fun DrawScope.drawCoins(particles: List<Particle>, progress: Float) {
     val palettes = listOf(
         Triple(Color(0xFFFFD54F), Color(0xFFFFC107), Color(0xFFFF8F00)),
@@ -931,30 +930,33 @@ private fun DrawScope.drawSakura(particles: List<Particle>, progress: Float) {
     }
 }
 
-// ======================= 🍂 ЛИСТЬЯ (ПРЕМИУМ: МЕДЛЕННЫЕ И ВЕЛИЧЕСТВЕННЫЕ) =======================
-private fun DrawScope.drawLeaves(particles: List<Particle>, progress: Float) {
-    val autumnColors = listOf(Color(0xFFE65100), Color(0xFFFF8F00), Color(0xFFD84315), Color(0xFFFFB300))
-    particles.forEachIndexed { idx, p ->
-        val baseY = (p.y + progress * p.speed * 0.35f) % 1.2f - 0.1f
-        val sway = cos(progress * 2.5f * p.speed + p.phase) * 0.1f
+// ======================= 🏮 НЕБЕСНЫЕ ФОНАРИКИ =======================
+private fun DrawScope.drawLanterns(particles: List<Particle>, progress: Float) {
+    particles.forEach { p ->
+        val baseY = (1.1f - (progress * p.speed * 0.5f + p.y) % 1.2f)
+        val sway = sin(progress * 3.14f * p.speed + p.phase) * 0.05f
         val x = (p.x + sway) * size.width
         val y = baseY * size.height
-        val rot = (p.rotation + progress * 360f * p.rotSpeed * 0.25f) % 360f
         
-        rotate(rot, Offset(x, y)) {
-            val w = p.size * 0.85f
-            val h = p.size * 1.4f
-            drawPath(
-                path = Path().apply {
-                    moveTo(0f, -h)
-                    cubicTo(w, -h * 0.5f, w * 0.9f, h * 0.3f, w * 0.3f, h * 0.8f)
-                    quadraticBezierTo(0f, h, -w * 0.3f, h * 0.8f)
-                    cubicTo(-w * 0.9f, h * 0.3f, -w, -h * 0.5f, 0f, -h)
-                    close()
-                },
-                color = autumnColors[idx % autumnColors.size].copy(alpha = 0.85f)
-            )
-        }
+        val pulse = (sin(progress * 6.28f * 2f + p.phase) + 1f) / 2f
+        val alpha = (0.4f + pulse * 0.4f).coerceIn(0f, 1f)
+        val radius = p.size * (1f + pulse * 0.1f)
+
+        val glowBrush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFFFFD54F).copy(alpha = alpha),
+                Color(0xFFFF9800).copy(alpha = 0f)
+            ),
+            center = Offset(x, y),
+            radius = radius * 2.5f
+        )
+        drawCircle(brush = glowBrush, radius = radius * 2.5f, center = Offset(x, y))
+        
+        drawCircle(
+            color = Color(0xFFFFECB3).copy(alpha = alpha),
+            radius = radius * 0.7f,
+            center = Offset(x, y)
+        )
     }
 }
 
@@ -984,36 +986,6 @@ private fun DrawScope.drawHolographic(progress: Float) {
             brush = brush,
             topLeft = Offset(xPos - beamWidth * 0.5f, yPos - beamWidth * 0.5f),
             size = Size(beamWidth * 2f, beamWidth * 2f)
-        )
-    }
-}
-
-// ======================= 🏮 НЕБЕСНЫЕ ФОНАРИКИ =======================
-private fun DrawScope.drawLanterns(particles: List<Particle>, progress: Float) {
-    particles.forEach { p ->
-        val baseY = (1.1f - (progress * p.speed * 0.5f + p.y) % 1.2f)
-        val sway = sin(progress * 3.14f * p.speed + p.phase) * 0.05f
-        val x = (p.x + sway) * size.width
-        val y = baseY * size.height
-        
-        val pulse = (sin(progress * 6.28f * 2f + p.phase) + 1f) / 2f
-        val alpha = (0.4f + pulse * 0.4f).coerceIn(0f, 1f)
-        val radius = p.size * (1f + pulse * 0.1f)
-
-        val glowBrush = Brush.radialGradient(
-            colors = listOf(
-                Color(0xFFFFD54F).copy(alpha = alpha),
-                Color(0xFFFF9800).copy(alpha = 0f)
-            ),
-            center = Offset(x, y),
-            radius = radius * 2.5f
-        )
-        drawCircle(brush = glowBrush, radius = radius * 2.5f, center = Offset(x, y))
-        
-        drawCircle(
-            color = Color(0xFFFFECB3).copy(alpha = alpha),
-            radius = radius * 0.7f,
-            center = Offset(x, y)
         )
     }
 }
