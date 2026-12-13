@@ -1,9 +1,9 @@
 package ru.yourname.events.ui.screens
 
 import androidx.compose.ui.viewinterop.AndroidView
+import com.yandex.mobile.ads.banner.BannerAdSize
 import com.yandex.mobile.ads.banner.BannerAdView
 import com.yandex.mobile.ads.common.AdRequest
-import com.yandex.mobile.ads.common.AdSize
 import ru.yourname.events.ads.AdsConfig
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -451,8 +451,11 @@ fun AddEventScreen(
             AndroidView(
                 factory = { context ->
                     BannerAdView(context).apply {
-                        setAdSize(AdSize.BANNER_320x50)
-                        loadAd(AdRequest.Builder().setAdUnitId(AdsConfig.BANNER_ID).build())
+                        val adWidth = context.resources.displayMetrics.widthPixels / context.resources.displayMetrics.density
+                        val adSize = BannerAdSize.sticky(context, adWidth.toInt())
+                        setAdSize(adSize)
+                        
+                        loadAd(AdRequest.Builder(AdsConfig.BANNER_ID).build())
                     }
                 },
                 modifier = Modifier
