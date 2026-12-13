@@ -450,12 +450,9 @@ fun AddEventScreen(
             
             AndroidView(
                 factory = { context ->
-                    BannerAdView(
-                        context = context,
-                        adUnitId = AdsConfig.BANNER_ID
-                    ).apply {
+                    BannerAdView(context).apply {
                         setAdSize(AdSize.BANNER_320x50)
-                        loadAd(AdRequest.Builder().build())
+                        loadAd(AdRequest.Builder().setAdUnitId(AdsConfig.BANNER_ID).build())
                     }
                 },
                 modifier = Modifier
