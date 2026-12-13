@@ -1,8 +1,9 @@
 package ru.yourname.events.ads
 
 object AdsConfig {
-    const val BANNER_ID = "R-M-20210615-1"
-    const val INTERSTITIAL_ID = "R-M-20210615-2"
+    // Официальные тестовые ID Яндекса (всегда показывают рекламу)
+    const val BANNER_ID = "demo-banner-yandex"
+    const val INTERSTITIAL_ID = "demo-interstitial-yandex"
 
     const val INTERSTITIAL_EVERY_N_OPENS = 18
 }
