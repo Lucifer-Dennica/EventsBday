@@ -51,9 +51,9 @@ fun AnimatedBackground(
         "STREAMERS" -> 9000
         "CRYSTALS" -> 9000
         "COINS" -> 7000
-        "LEAVES" -> 15000 // Замедлено
-        "SAKURA" -> 15000 // Замедлено
-        "HOLOGRAPHIC" -> 8000
+        "LEAVES" -> 15000 
+        "HOLOGRAPHIC" -> 5000 
+        "LANTERNS" -> 15000
         else -> 9000
     }
 
@@ -115,7 +115,6 @@ fun AnimatedBackground(
             "STREAMERS" -> drawStreamers(smallParticles + bigParticles, progress)
             "CRYSTALS" -> drawCrystals(smallParticles, progress)
             "COINS" -> drawCoins(smallParticles, progress)
-            "SAKURA" -> drawSakura(smallParticles, progress)
             "LANTERNS" -> drawLanterns(bigParticles, progress)
             "HOLOGRAPHIC" -> drawHolographic(progress)
         }
@@ -903,33 +902,6 @@ private fun DrawScope.drawRealisticCoin(
     }
 }
 
-// ======================= 🌸 САКУРА (ПРЕМИУМ: МЕДЛЕННАЯ И ПЛАВНАЯ) =======================
-private fun DrawScope.drawSakura(particles: List<Particle>, progress: Float) {
-    particles.forEach { p ->
-        val baseY = (p.y + progress * p.speed * 0.3f) % 1.2f - 0.1f
-        val sway = sin(progress * 3.14f * p.speed + p.phase) * 0.08f
-        val x = (p.x + sway) * size.width
-        val y = baseY * size.height
-        val rotation = p.rotation + progress * 360f * p.rotSpeed * 0.2f
-        
-        val alpha = (180 + sin(progress * 4f + p.phase) * 70).toInt().coerceIn(0, 255) / 255f
-
-        rotate(rotation, Offset(x, y)) {
-            val w = p.size * 0.8f
-            val h = p.size
-            drawPath(
-                path = Path().apply {
-                    moveTo(0f, -h)
-                    cubicTo(w, -h * 0.5f, w, h * 0.5f, 0f, h)
-                    cubicTo(-w, h * 0.5f, -w, -h * 0.5f, 0f, -h)
-                    close()
-                },
-                color = Color(0xFFFFB7C5).copy(alpha = alpha)
-            )
-        }
-    }
-}
-
 // ======================= 🏮 НЕБЕСНЫЕ ФОНАРИКИ =======================
 private fun DrawScope.drawLanterns(particles: List<Particle>, progress: Float) {
     particles.forEach { p ->
@@ -960,32 +932,29 @@ private fun DrawScope.drawLanterns(particles: List<Particle>, progress: Float) {
     }
 }
 
-// ======================= ✨ ЖЕМЧУЖНЫЙ БЛИК (ВИДЕН НА ЛЮБОМ ФОНЕ) =======================
+// ======================= ✨ ЖЕМЧУЖНЫЙ БЛИК (СТРОГО ПО ГОРИЗОНТАЛИ) =======================
 private fun DrawScope.drawHolographic(progress: Float) {
-    val beamWidth = size.width * 0.4f 
-    val totalDistance = size.width + size.height + beamWidth
-    val currentPos = (progress * totalDistance) - beamWidth
+    val beamWidth = size.width * 0.4f
+    val totalDistance = size.width + beamWidth
+    val xPos = (progress * totalDistance) - beamWidth
     
-    val xPos = currentPos * 0.707f 
-    val yPos = currentPos * 0.707f - size.height * 0.5f
-
     if (xPos > -beamWidth && xPos < size.width + beamWidth) {
         val brush = Brush.linearGradient(
             colors = listOf(
                 Color.Transparent,
-                Color.Black.copy(alpha = 0.05f), 
-                Color.White.copy(alpha = 0.4f),  
-                Color.Black.copy(alpha = 0.05f),
+                Color.White.copy(alpha = 0.05f),
+                Color.White.copy(alpha = 0.3f), 
+                Color.White.copy(alpha = 0.05f),
                 Color.Transparent
             ),
-            start = Offset(xPos, yPos),
-            end = Offset(xPos + beamWidth, yPos + beamWidth)
+            start = Offset(xPos, 0f),
+            end = Offset(xPos + beamWidth, size.height) 
         )
         
         drawRect(
             brush = brush,
-            topLeft = Offset(xPos - beamWidth * 0.5f, yPos - beamWidth * 0.5f),
-            size = Size(beamWidth * 2f, beamWidth * 2f)
+            topLeft = Offset(xPos, -size.height * 0.2f), 
+            size = Size(beamWidth, size.height * 1.4f)
         )
     }
 }
