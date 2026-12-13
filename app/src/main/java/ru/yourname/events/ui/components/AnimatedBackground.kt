@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -922,7 +923,7 @@ private fun DrawScope.drawRealisticCoin(
     }
 }
 
-// ======================= САКУРА =======================
+// ======================= 🌸 САКУРА (Pure Compose) =======================
 private fun DrawScope.drawSakura(particles: List<Particle>, progress: Float) {
     particles.forEach { p ->
         val baseY = (p.y + progress * p.speed) % 1.2f - 0.1f
@@ -930,18 +931,21 @@ private fun DrawScope.drawSakura(particles: List<Particle>, progress: Float) {
         val x = (p.x + sway) * size.width
         val y = baseY * size.height
         val rotation = p.rotation + progress * 360f * p.rotSpeed
+        
+        val alpha = (180 + sin(progress * 8f + p.phase) * 70).toInt().coerceIn(0, 255) / 255f
 
-        drawIntoCanvas { canvas ->
-            canvas.save()
-            canvas.translate(x, y)
-            canvas.rotate(rotation)
-            val paint = android.graphics.Paint().apply {
-                color = android.graphics.Color.parseColor("#FFB7C5")
-                alpha = (180 + sin(progress * 8f + p.phase) * 70).toInt().coerceIn(0, 255)
-                isAntiAlias = true
-            }
-            canvas.drawOval(android.graphics.RectF(-p.size * 0.8f, -p.size, p.size * 0.8f, 0f), paint)
-            canvas.restore()
+        rotate(rotation, Offset(x, y)) {
+            val w = p.size * 0.8f
+            val h = p.size
+            drawPath(
+                path = Path().apply {
+                    moveTo(0f, -h)
+                    cubicTo(w, -h * 0.5f, w, h * 0.5f, 0f, h)
+                    cubicTo(-w, h * 0.5f, -w, -h * 0.5f, 0f, -h)
+                    close()
+                },
+                color = Color(0xFFFFB7C5).copy(alpha = alpha)
+            )
         }
     }
 }
