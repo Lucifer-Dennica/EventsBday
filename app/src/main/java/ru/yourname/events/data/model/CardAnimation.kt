@@ -17,7 +17,6 @@ enum class CardAnimation(
     JELLYFISH("Медузы", "🪼", 0xFF001D3D),
     WAVES("Волны", "🌊", null),
     WAVES_FOAM("Волны с пеной", "🌊", null),
-    // === НОВЫЕ ===
     CONFETTI("Конфетти", "🎉", null),
     HEARTS("Сердечки", "💗", null),
     FIREWORKS("Салют", "🎆", 0xFF0A0015),
@@ -26,6 +25,9 @@ enum class CardAnimation(
     STREAMERS("Серпантин", "🎊", null),
     CRYSTALS("Кристаллы", "💎", 0xFF0A1428),
     COINS("Монеты", "💰", null);
+    SAKURA("Сакура", "🌸", null),
+    LANTERNS("Фонарики", "🏮", 0xFF1A0A00),
+    HOLOGRAPHIC("Голограмма", "✨", null)
 
     companion object {
         fun fromName(n: String): CardAnimation =
