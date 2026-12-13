@@ -24,10 +24,10 @@ enum class CardAnimation(
     SPARKS("Искры", "✨", 0xFF1A0E00),
     STREAMERS("Серпантин", "🎊", null),
     CRYSTALS("Кристаллы", "💎", 0xFF0A1428),
-    COINS("Монеты", "💰", null);
+    COINS("Монеты", "💰", null),
     SAKURA("Сакура", "🌸", null),
     LANTERNS("Фонарики", "🏮", 0xFF1A0A00),
-    HOLOGRAPHIC("Голограмма", "✨", null)
+    HOLOGRAPHIC("Голограмма", "✨", null);
 
     companion object {
         fun fromName(n: String): CardAnimation =
