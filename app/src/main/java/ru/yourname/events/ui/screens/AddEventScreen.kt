@@ -1,5 +1,8 @@
 package ru.yourname.events.ui.screens
 
+import com.yandex.mobile.ads.banner.AdSize
+import com.yandex.mobile.ads.banner.MobileAdsBannerView
+import ru.yourname.events.ads.AdsConfig
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -440,6 +443,17 @@ fun AddEventScreen(
                 enabled = valid,
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) { Text("Сохранить") }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            MobileAdsBannerView(
+                adUnitId = AdsConfig.BANNER_ID,
+                adSize = AdSize.bannerSize(AdSize.BANNER_320x50), 
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .padding(bottom = 16.dp) 
+            )
         }
     }
 
