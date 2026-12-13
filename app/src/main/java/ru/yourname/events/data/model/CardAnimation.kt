@@ -25,7 +25,6 @@ enum class CardAnimation(
     STREAMERS("Серпантин", "🎊", null),
     CRYSTALS("Кристаллы", "💎", 0xFF0A1428),
     COINS("Монеты", "💰", null),
-    SAKURA("Сакура", "🌸", null),
     LANTERNS("Фонарики", "🏮", 0xFF1A0A00),
     HOLOGRAPHIC("Голограмма", "✨", null);
 
