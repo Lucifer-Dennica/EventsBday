@@ -305,68 +305,49 @@ private fun DrawScope.drawFishShape(cx: Float, cy: Float, size: Float, color: Co
 }
 
 // ======================= БАБОЧКИ =======================
+private fun DrawScope.drawButterflies(particles: List<Particle>, progress: Float) {
+    val butterflyColors = listOf(Color(0xFFE91E63), Color(0xFF9C27B0), Color(0xFFFF9800), Color(0xFF3F51B5), Color(0xFF00BCD4), Color(0xFFFFC107))
+    particles.forEachIndexed { idx, p ->
+        val baseX = p.x * size.width
+        val baseY = p.y * size.height
+        val angle = progress * 6.28f * p.speed + p.phase
+        val x = baseX + cos(angle) * (40f + p.size * 2f)
+        val y = baseY + sin(angle * 1.3f) * (25f + p.size * 1.5f)
+        val flap = (sin(progress * 6.28f * 6f + p.phase) + 1f) / 2f
+        drawButterfly(x, y, p.size * 1.8f, flap, butterflyColors[idx % butterflyColors.size].copy(alpha = 0.9f))
+    }
+}
+
 private fun DrawScope.drawButterfly(cx: Float, cy: Float, size: Float, flap: Float, color: Color) {
     val wingScaleX = 0.15f + 0.85f * (1f - flap)
-    
     val w = size * 1.4f
     val h = size * 1.2f
     
-    drawOval(
-        color = color.copy(alpha = 0.9f),
-        topLeft = Offset(cx - size * 0.12f, cy - size * 0.7f),
-        size = Size(size * 0.24f, size * 1.4f)
-    )
+    drawOval(color = color.copy(alpha = 0.9f), topLeft = Offset(cx - size * 0.12f, cy - size * 0.7f), size = Size(size * 0.24f, size * 1.4f))
     
     val antLen = size * 0.7f
-    drawLine(
-        color = color, 
-        start = Offset(cx, cy - size * 0.6f), 
-        end = Offset(cx - size * 0.35f, cy - size * 0.6f - antLen), 
-        strokeWidth = size * 0.08f, 
-        cap = StrokeCap.Round
-    )
-    drawLine(
-        color = color, 
-        start = Offset(cx, cy - size * 0.6f), 
-        end = Offset(cx + size * 0.35f, cy - size * 0.6f - antLen), 
-        strokeWidth = size * 0.08f, 
-        cap = StrokeCap.Round
-    )
+    drawLine(color = color, start = Offset(cx, cy - size * 0.6f), end = Offset(cx - size * 0.35f, cy - size * 0.6f - antLen), strokeWidth = size * 0.08f, cap = StrokeCap.Round)
+    drawLine(color = color, start = Offset(cx, cy - size * 0.6f), end = Offset(cx + size * 0.35f, cy - size * 0.6f - antLen), strokeWidth = size * 0.08f, cap = StrokeCap.Round)
 
-    drawPath(
-        path = Path().apply {
-            moveTo(cx, cy - size * 0.1f)
-            cubicTo(cx - w * 0.3f * wingScaleX, cy - h * 0.9f, cx - w * 0.9f * wingScaleX, cy - h * 0.8f, cx - w * 0.8f * wingScaleX, cy - h * 0.1f)
-            cubicTo(cx - w * 0.7f * wingScaleX, cy + h * 0.4f, cx - w * 0.4f * wingScaleX, cy + h * 0.6f, cx, cy + h * 0.2f)
-            close()
-        },
-        color = color.copy(alpha = 0.85f)
-    )
+    drawPath(path = Path().apply {
+        moveTo(cx, cy - size * 0.1f)
+        cubicTo(cx - w * 0.3f * wingScaleX, cy - h * 0.9f, cx - w * 0.9f * wingScaleX, cy - h * 0.8f, cx - w * 0.8f * wingScaleX, cy - h * 0.1f)
+        cubicTo(cx - w * 0.7f * wingScaleX, cy + h * 0.4f, cx - w * 0.4f * wingScaleX, cy + h * 0.6f, cx, cy + h * 0.2f)
+        close()
+    }, color = color.copy(alpha = 0.85f))
 
-    drawPath(
-        path = Path().apply {
-            moveTo(cx, cy - size * 0.1f)
-            cubicTo(cx + w * 0.3f * wingScaleX, cy - h * 0.9f, cx + w * 0.9f * wingScaleX, cy - h * 0.8f, cx + w * 0.8f * wingScaleX, cy - h * 0.1f)
-            cubicTo(cx + w * 0.7f * wingScaleX, cy + h * 0.4f, cx + w * 0.4f * wingScaleX, cy + h * 0.6f, cx, cy + h * 0.2f)
-            close()
-        },
-        color = color.copy(alpha = 0.85f)
-    )
+    drawPath(path = Path().apply {
+        moveTo(cx, cy - size * 0.1f)
+        cubicTo(cx + w * 0.3f * wingScaleX, cy - h * 0.9f, cx + w * 0.9f * wingScaleX, cy - h * 0.8f, cx + w * 0.8f * wingScaleX, cy - h * 0.1f)
+        cubicTo(cx + w * 0.7f * wingScaleX, cy + h * 0.4f, cx + w * 0.4f * wingScaleX, cy + h * 0.6f, cx, cy + h * 0.2f)
+        close()
+    }, color = color.copy(alpha = 0.85f))
     
     val spotAlpha = 0.4f
     drawCircle(color = Color.White.copy(alpha = spotAlpha), radius = size * 0.2f, center = Offset(cx - w * 0.5f * wingScaleX, cy - h * 0.4f))
     drawCircle(color = Color.White.copy(alpha = spotAlpha), radius = size * 0.15f, center = Offset(cx - w * 0.45f * wingScaleX, cy + h * 0.2f))
-    
     drawCircle(color = Color.White.copy(alpha = spotAlpha), radius = size * 0.2f, center = Offset(cx + w * 0.5f * wingScaleX, cy - h * 0.4f))
     drawCircle(color = Color.White.copy(alpha = spotAlpha), radius = size * 0.15f, center = Offset(cx + w * 0.45f * wingScaleX, cy + h * 0.2f))
-}
-
-private fun DrawScope.drawButterfly(cx: Float, cy: Float, size: Float, flap: Float, color: Color) {
-    val wingScale = 1f - flap * 0.7f
-    val wingH = size * 1.2f * wingScale
-    val wingW = size * 1.0f
-    drawOval(color, topLeft = Offset(cx - wingW * 0.9f, cy - wingH * 0.6f), size = Size(wingW, wingH * 0.9f))
-    drawOval(color, topLeft = Offset(cx - wingW * 0.1f, cy - wingH * 0.6f), size = Size(wingW, wingH * 0.9f))
 }
 
 // ======================= МЕДУЗЫ =======================
