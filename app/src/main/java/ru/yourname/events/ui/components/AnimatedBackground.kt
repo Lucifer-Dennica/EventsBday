@@ -904,16 +904,19 @@ private fun DrawScope.drawRealisticCoin(
     }
 }
 
-// ======================= 🌸 САКУРА (Pure Compose) =======================
+// ======================= 🌸 САКУРА (ПРЕМИУМ: МЕДЛЕННАЯ И ПЛАВНАЯ) =======================
 private fun DrawScope.drawSakura(particles: List<Particle>, progress: Float) {
     particles.forEach { p ->
-        val baseY = (p.y + progress * p.speed) % 1.2f - 0.1f
-        val sway = sin(progress * 6.28f * p.speed + p.phase) * 0.1f
+        // Очень медленное падение
+        val baseY = (p.y + progress * p.speed * 0.3f) % 1.2f - 0.1f
+        // Плавное, едва заметное покачивание
+        val sway = sin(progress * 3.14f * p.speed + p.phase) * 0.08f
         val x = (p.x + sway) * size.width
         val y = baseY * size.height
-        val rotation = p.rotation + progress * 360f * p.rotSpeed
+        // Медленное вращение
+        val rotation = p.rotation + progress * 360f * p.rotSpeed * 0.2f
         
-        val alpha = (180 + sin(progress * 8f + p.phase) * 70).toInt().coerceIn(0, 255) / 255f
+        val alpha = (180 + sin(progress * 4f + p.phase) * 70).toInt().coerceIn(0, 255) / 255f
 
         rotate(rotation, Offset(x, y)) {
             val w = p.size * 0.8f
@@ -928,6 +931,63 @@ private fun DrawScope.drawSakura(particles: List<Particle>, progress: Float) {
                 color = Color(0xFFFFB7C5).copy(alpha = alpha)
             )
         }
+    }
+}
+
+// ======================= 🍂 ЛИСТЬЯ (ПРЕМИУМ: МЕДЛЕННЫЕ И ВЕЛИЧЕСТВЕННЫЕ) =======================
+private fun DrawScope.drawLeaves(particles: List<Particle>, progress: Float) {
+    val autumnColors = listOf(Color(0xFFE65100), Color(0xFFFF8F00), Color(0xFFD84315), Color(0xFFFFB300))
+    particles.forEachIndexed { idx, p ->
+        val baseY = (p.y + progress * p.speed * 0.35f) % 1.2f - 0.1f
+        val sway = cos(progress * 2.5f * p.speed + p.phase) * 0.1f
+        val x = (p.x + sway) * size.width
+        val y = baseY * size.height
+        val rot = (p.rotation + progress * 360f * p.rotSpeed * 0.25f) % 360f
+        
+        rotate(rot, Offset(x, y)) {
+            val w = p.size * 0.85f
+            val h = p.size * 1.4f
+            drawPath(
+                path = Path().apply {
+                    moveTo(cx = 0f, cy = -h)
+                    cubicTo(w, -h * 0.5f, w * 0.9f, h * 0.3f, w * 0.3f, h * 0.8f)
+                    quadraticBezierTo(0f, h, -w * 0.3f, h * 0.8f)
+                    cubicTo(-w * 0.9f, h * 0.3f, -w, -h * 0.5f, 0f, -h)
+                    close()
+                },
+                color = autumnColors[idx % autumnColors.size].copy(alpha = 0.85f)
+            )
+        }
+    }
+}
+
+// ======================= ✨ ЖЕМЧУЖНЫЙ БЛИК (ВИДЕН НА ЛЮБОМ ФОНЕ) =======================
+private fun DrawScope.drawHolographic(progress: Float) {
+    val beamWidth = size.width * 0.4f 
+    val totalDistance = size.width + size.height + beamWidth
+    val currentPos = (progress * totalDistance) - beamWidth
+    
+    val xPos = currentPos * 0.707f 
+    val yPos = currentPos * 0.707f - size.height * 0.5f
+
+    if (xPos > -beamWidth && xPos < size.width + beamWidth) {
+        val brush = Brush.linearGradient(
+            colors = listOf(
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.05f), 
+                Color.White.copy(alpha = 0.4f),  
+                Color.Black.copy(alpha = 0.05f),
+                Color.Transparent
+            ),
+            start = Offset(xPos, yPos),
+            end = Offset(xPos + beamWidth, yPos + beamWidth)
+        )
+        
+        drawRect(
+            brush = brush,
+            topLeft = Offset(xPos - beamWidth * 0.5f, yPos - beamWidth * 0.5f),
+            size = Size(beamWidth * 2f, beamWidth * 2f)
+        )
     }
 }
 
@@ -961,28 +1021,89 @@ private fun DrawScope.drawLanterns(particles: List<Particle>, progress: Float) {
     }
 }
 
-// ======================= ГОЛОГРАФИЧЕСКИЙ БЛИК =======================
+// ======================= 🌸 САКУРА (ПРЕМИУМ: МЕДЛЕННАЯ И ПЛАВНАЯ) =======================
+private fun DrawScope.drawSakura(particles: List<Particle>, progress: Float) {
+    particles.forEach { p ->
+        // Очень медленное падение
+        val baseY = (p.y + progress * p.speed * 0.3f) % 1.2f - 0.1f
+        // Плавное, едва заметное покачивание
+        val sway = sin(progress * 3.14f * p.speed + p.phase) * 0.08f
+        val x = (p.x + sway) * size.width
+        val y = baseY * size.height
+        // Медленное вращение
+        val rotation = p.rotation + progress * 360f * p.rotSpeed * 0.2f
+        
+        val alpha = (180 + sin(progress * 4f + p.phase) * 70).toInt().coerceIn(0, 255) / 255f
+
+        rotate(rotation, Offset(x, y)) {
+            val w = p.size * 0.8f
+            val h = p.size
+            drawPath(
+                path = Path().apply {
+                    moveTo(0f, -h)
+                    cubicTo(w, -h * 0.5f, w, h * 0.5f, 0f, h)
+                    cubicTo(-w, h * 0.5f, -w, -h * 0.5f, 0f, -h)
+                    close()
+                },
+                color = Color(0xFFFFB7C5).copy(alpha = alpha)
+            )
+        }
+    }
+}
+
+// ======================= 🍂 ЛИСТЬЯ (ПРЕМИУМ: МЕДЛЕННЫЕ И ВЕЛИЧЕСТВЕННЫЕ) =======================
+private fun DrawScope.drawLeaves(particles: List<Particle>, progress: Float) {
+    val autumnColors = listOf(Color(0xFFE65100), Color(0xFFFF8F00), Color(0xFFD84315), Color(0xFFFFB300))
+    particles.forEachIndexed { idx, p ->
+        val baseY = (p.y + progress * p.speed * 0.35f) % 1.2f - 0.1f
+        val sway = cos(progress * 2.5f * p.speed + p.phase) * 0.1f
+        val x = (p.x + sway) * size.width
+        val y = baseY * size.height
+        val rot = (p.rotation + progress * 360f * p.rotSpeed * 0.25f) % 360f
+        
+        rotate(rot, Offset(x, y)) {
+            val w = p.size * 0.85f
+            val h = p.size * 1.4f
+            drawPath(
+                path = Path().apply {
+                    moveTo(cx = 0f, cy = -h)
+                    cubicTo(w, -h * 0.5f, w * 0.9f, h * 0.3f, w * 0.3f, h * 0.8f)
+                    quadraticBezierTo(0f, h, -w * 0.3f, h * 0.8f)
+                    cubicTo(-w * 0.9f, h * 0.3f, -w, -h * 0.5f, 0f, -h)
+                    close()
+                },
+                color = autumnColors[idx % autumnColors.size].copy(alpha = 0.85f)
+            )
+        }
+    }
+}
+
+// ======================= ✨ ЖЕМЧУЖНЫЙ БЛИК (ВИДЕН НА ЛЮБОМ ФОНЕ) =======================
 private fun DrawScope.drawHolographic(progress: Float) {
-    val beamWidth = size.width * 0.15f
-    val xPos = (progress * 1.5f - 0.25f) * size.width 
+    val beamWidth = size.width * 0.4f 
+    val totalDistance = size.width + size.height + beamWidth
+    val currentPos = (progress * totalDistance) - beamWidth
     
+    val xPos = currentPos * 0.707f // cos(45)
+    val yPos = currentPos * 0.707f - size.height * 0.5f
+
     if (xPos > -beamWidth && xPos < size.width + beamWidth) {
         val brush = Brush.linearGradient(
             colors = listOf(
                 Color.Transparent,
-                Color.White.copy(alpha = 0.1f),
-                Color.White.copy(alpha = 0.5f), 
-                Color.White.copy(alpha = 0.1f),
+                Color.Black.copy(alpha = 0.05f), 
+                Color.White.copy(alpha = 0.4f),  
+                Color.Black.copy(alpha = 0.05f),
                 Color.Transparent
             ),
-            start = Offset(xPos, 0f),
-            end = Offset(xPos + beamWidth, size.height)
+            start = Offset(xPos, yPos),
+            end = Offset(xPos + beamWidth, yPos + beamWidth)
         )
         
         drawRect(
             brush = brush,
-            topLeft = Offset(xPos, -size.height * 0.2f),
-            size = Size(beamWidth, size.height * 1.4f)
+            topLeft = Offset(xPos - beamWidth * 0.5f, yPos - beamWidth * 0.5f),
+            size = Size(beamWidth * 2f, beamWidth * 2f)
         )
     }
 }
