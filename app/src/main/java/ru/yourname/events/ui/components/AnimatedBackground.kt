@@ -988,7 +988,7 @@ private fun DrawScope.drawHolographic(progress: Float) {
     }
 }
 
-// ======================= НЕБЕСНЫЕ ФОНАРИКИ =======================
+// ======================= 🏮 НЕБЕСНЫЕ ФОНАРИКИ =======================
 private fun DrawScope.drawLanterns(particles: List<Particle>, progress: Float) {
     particles.forEach { p ->
         val baseY = (1.1f - (progress * p.speed * 0.5f + p.y) % 1.2f)
